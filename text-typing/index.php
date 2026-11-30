@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Text Typing - Block
  * Description: Make your text in amazing typing effect.
- * Version: 2.2.4
+ * Version: 2.2.5
  * Requires PHP: 7.4
  * Requires at least: 6.5
  * Author: bPlugins
@@ -19,12 +19,11 @@ if ( !defined( 'ABSPATH' ) ) {
 	exit; 
 }
 
-
 if(function_exists('ttb_fs')){
-	ttb_fs()->set_basename(true, __FILE__);
+	ttb_fs()->set_basename(false, __FILE__);
 }else{
 // Constant
-define( 'TTB_PLUGIN_VERSION', isset( $_SERVER['HTTP_HOST'] ) && 'localhost' === $_SERVER['HTTP_HOST'] ? time() : '2.2.4' );
+define( 'TTB_PLUGIN_VERSION', isset( $_SERVER['HTTP_HOST'] ) && 'localhost' === $_SERVER['HTTP_HOST'] ? time() : '2.2.5' );
 define( 'TTB_DIR_URL', plugin_dir_url( __FILE__ ) );
 define( 'TTB_DIR_PATH', plugin_dir_path( __FILE__ ) );
 
@@ -40,19 +39,11 @@ require_once TTB_DIR_PATH . 'includes/review-notice.php';
 // BFCM promotional banner and action link.
 require_once TTB_DIR_PATH . 'includes/bfcm-notice.php';
 
+// "Upgrade" submenu with the Freemius Plans and Pricing page.
+require_once TTB_DIR_PATH . 'includes/Pricing.php';
+new TTB\Pricing();
+
 if ( ! function_exists( 'ttb_json_attr' ) ) {
-	/**
-	 * JSON for a block's data-attributes HTML attribute.
-	 *
-	 * esc_attr() deliberately does not double-encode existing entities, so a
-	 * stored value such as "&lt;img src=x onerror=...&gt;" would reach the page
-	 * unchanged and the browser would decode it back into a live tag before
-	 * JSON.parse() - then into innerHTML. Encoding with double_encode=true keeps
-	 * every value byte-for-byte identical after the attribute round-trip.
-	 *
-	 * @param mixed $data Block attributes.
-	 * @return string Attribute-safe JSON.
-	 */
 	function ttb_json_attr( $data ) {
 		return htmlspecialchars( (string) wp_json_encode( $data ), ENT_QUOTES, 'UTF-8', true );
 	}
@@ -118,7 +109,7 @@ if( !class_exists( 'TTBPlugin' ) ) {
 
 			// The Freemius opt-in screen hides this plugin's menu until it is answered, so the page below
 			// would say "not allowed". Let Freemius show its opt-in first; it opens the first page after.
-			if ( function_exists( 'ttb_fs' ) && ttb_fs()->is_activation_mode() ) {
+			if ( function_exists( 'ttb_fs' ) && ( method_exists( ttb_fs(), 'is_activation_mode' ) ? ttb_fs()->is_activation_mode() : ( ! get_option( 'text-typing-redirect', false ) || ( isset( $_GET['page'] ) && 'text-typing-free-opt-in' === sanitize_text_field( wp_unslash( $_GET['page'] ) ) ) ) ) ) {
 				return;
 			}
 
